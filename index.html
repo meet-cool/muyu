@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>电子木鱼 · 本地音效</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: black;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 12px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 600px;
+            background-color: black;
+            /* 去除圆角 —— 改为0 */
+            border-radius: 0;
+            padding: 20px 16px 40px 16px;
+            box-shadow: 0 20px 40px rgba(255, 255, 255, 0.05);
+            border: 1px solid #222;
+        }
+
+        /* 功德计数器 */
+        .counter-panel {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .merit-badge {
+            background: #1a1a1a;
+            color: #ffd966;
+            font-size: clamp(2.2rem, 15vw, 4.5rem);
+            font-weight: 700;
+            padding: 20px 40px;
+            /* 去除圆角 */
+            border-radius: 0;
+            letter-spacing: 4px;
+            border: 1px solid #333;
+            box-shadow: 0 0 20px rgba(255, 220, 100, 0.15);
+            text-shadow: 0 0 8px rgba(255, 200, 50, 0.5);
+            transition: transform 0.1s ease;
+            line-height: 1.2;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        /* 木鱼容器 */
+        .muyu-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            margin: 10px 0 30px 0;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 木鱼图片 — 使用本地的 rmb.jpg */
+        .muyu-img {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            filter: drop-shadow(0 20px 20px rgba(255, 215, 0, 0.2));
+            transition: transform 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            transform-origin: center center;
+            /* 保证图片原有比例，无圆角 */
+            border-radius: 0;
+        }
+
+        /* 敲击放大效果 */
+        .muyu-img:active,
+        .muyu-img.tapped {
+            transform: scale(1.12);
+        }
+
+        /* 提示区域 —— 调整圆角为0 */
+        .hint {
+            color: #777;
+            font-size: 1rem;
+            margin-top: 16px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-top: 1px dashed #333;
+            padding-top: 24px;
+        }
+
+        .hint-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #111;
+            padding: 8px 18px;
+            /* 去除圆角 */
+            border-radius: 0;
+            color: #aaa;
+            border: 1px solid #2a2a2a;
+        }
+
+        .hint-item kbd {
+            background: #2a2a2a;
+            color: #ffd966;
+            /* 去除圆角 */
+            border-radius: 0;
+            padding: 4px 10px;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: 1px solid #444;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #3a3a3a;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            padding: 8px 22px;
+            /* 去除圆角 */
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .reset-btn:hover {
+            background: #202020;
+            color: #f0b090;
+            border-color: #a96851;
+        }
+
+        .reset-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 手机下更好点击 (无圆角) */
+        @media (max-width: 480px) {
+            .merit-badge {
+                padding: 16px 20px;
+            }
+            .hint-item {
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 功德计数器显示 -->
+        <div class="counter-panel">
+            <div class="merit-badge" id="meritDisplay">0</div>
+        </div>
+
+        <!-- 木鱼区域（敲击触发）使用本地图片 rmb.jpg -->
+        <div class="muyu-wrapper" id="muyuTapArea">
+            <img src="rmbs.jpg" 
+                 alt="电子木鱼" 
+                 class="muyu-img" 
+                 id="muyuImg">
+        </div>
+
+        <!-- 提示 & 重置按钮 (去掉了多余的hint文字，但保留了简洁风格) 
+             也可以加回轻提示，但为了简洁保留了重置按钮 -->
+        <button class="reset-btn" id="resetBtn">⇆ 重置功德</button>
+    </div>
+
+    <script>
+        (function() {
+            // --- 缓存key ---
+            const STORAGE_KEY = 'electronic_muyu_merit';
+
+            // --- 音频相关：使用本地 rmb.mp3 ---
+            // 预加载音频 (但不播放)
+            const audio = new Audio('rmb.mp3');
+            audio.preload = 'auto';
+            // 由于浏览器限制自动播放，我们只在使用者敲击时调用 play()
+            // 注意：audio.play() 返回 promise，需捕获异常（尤其是没交互时）
+            
+            // --- 当前功德数量 ---
+            let meritCount = 0;
+
+            // --- DOM 元素 ---
+            const meritDisplay = document.getElementById('meritDisplay');
+            const muyuImg = document.getElementById('muyuImg');     // 图片元素
+            const tapArea = document.getElementById('muyuTapArea'); // 包装
+            const resetBtn = document.getElementById('resetBtn');
+
+            // --- 从localStorage加载功德 ---
+            function loadMerit() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved !== null) {
+                        const parsed = parseInt(saved, 10);
+                        if (!isNaN(parsed) && parsed >= 0) {
+                            meritCount = parsed;
+                        } else {
+                            meritCount = 0;
+                        }
+                    } else {
+                        meritCount = 0;
+                    }
+                } catch (e) {
+                    console.warn('读取缓存失败', e);
+                    meritCount = 0;
+                }
+                updateDisplay();
+            }
+
+            // --- 保存功德到localStorage ---
+            function saveMerit() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, meritCount.toString());
+                } catch (e) {}
+            }
+
+            // --- 更新显示数字 ---
+            function updateDisplay() {
+                meritDisplay.textContent = "您当前的资产"+ meritCount;
+            }
+
+            // --- 播放本地木鱼音 rmb.mp3 ---
+            function playLocalSound() {
+                // 每次敲击重新播放，如果上次未结束就打断 (实现快速连敲效果)
+                if (audio) {
+                    // 重置到开头
+                    audio.currentTime = 0;
+                    // 播放并捕获可能的异常（尤其是用户未交互时，但我们已经确保敲击事件是用户手势）
+                    audio.play().catch(e => {
+                        console.warn('音频播放失败 (可能是用户未交互或文件不存在)', e);
+                    });
+                }
+            }
+
+            // --- 放大动画效果 (通过class) ---
+            function addTapAnimation() {
+                muyuImg.classList.add('tapped');
+                setTimeout(() => {
+                    muyuImg.classList.remove('tapped');
+                }, 120);
+            }
+
+            // --- 核心敲击逻辑：功德+1、保存、刷新、声音、动画 ---
+            function handleTap(event) {
+                if (event) {
+                    event.preventDefault?.(); 
+                }
+
+                // 功德增加
+                meritCount += 100;
+                updateDisplay();
+                saveMerit();
+
+                // 播放本地音频
+                playLocalSound();
+
+                // 触发放大动画
+                addTapAnimation();
+            }
+
+            // --- 重置功德 (归零并保存) ---
+            function resetMerit(event) {
+                if (event) {
+                    event.preventDefault?.();
+                }
+                meritCount = 0;
+                updateDisplay();
+                saveMerit();
+
+                // 重置动画
+                muyuImg.classList.add('tapped');
+                setTimeout(() => {
+                    muyuImg.classList.remove('tapped');
+                }, 100);
+
+                // 重置也播放提示音 (可选)
+                playLocalSound();
+            }
+
+            // --- 绑定事件 ---
+
+            // 1. 点击木鱼区域 (鼠标/触摸)
+            tapArea.addEventListener('click', handleTap);
+            tapArea.addEventListener('touchstart', (e) => {
+                e.preventDefault();   // 阻止长按菜单或滚动
+                handleTap(e);
+            }, { passive: false });
+
+            // 2. 全局键盘事件 (空格键)
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' || e.key === ' ' || e.keyCode === 32) {
+                    e.preventDefault();
+
+                    const target = e.target;
+                    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+                        return;
+                    }
+
+                    handleTap(e);
+                }
+            });
+
+            // 3. 重置按钮事件
+            resetBtn.addEventListener('click', resetMerit);
+            resetBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                resetMerit(e);
+            }, { passive: false });
+
+            // --- 预加载功德 ---
+            loadMerit();
+
+            // 预先加载音频 (已经在new Audio时preload)
+            // 注意：如果rmb.mp3不存在，控制台会显示404，但不影响计数功能
+        })();
+    </script>
+</body>
+</html>
